@@ -17,13 +17,14 @@ mainDir=/mnt/borg_backups
 # Borg archive retention, see: borg help prune
 #borgKeepDaily=7
 #borgKeepWeekly=4
-#borgKeepMontly=6
+#borgKeepMonthly=6
 #borgKeepYearly=5
 
 # Borg repo names, bash array
 repos=('repo1' 'repo2')
 
 # Paths to backup for each repo. Append 'repo_' to the repo name specified above, and add the paths to the bash array
+# Only alphanumeric and underscores are allowed
 repo_repo1=('/opt/scripts' '/var/log/scripts')
 repo_repo2=('/home/user')
 

@@ -29,8 +29,8 @@ fi
 for line in ${!animeList[*]}; do
   # Move animeList line to tmp var to make code easier to read
   animeFullPath="${animeList[$line]}"
-  # Escape \, /, & and [] because of sed
-  animeFullPath_safe=$(echo $animeFullPath | sed -e 's/\\/\\\\/g' -e 's/\//\\\//g' -e 's/&/\\\&/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g')
+  # Escape special sed chars
+  animeFullPath_safe=$(echo $animeFullPath | sed -e 's/\\/\\\\/g' -e 's/\//\\\//g' -e 's/&/\\\&/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g' -e 's/[.*^$]/\\&/g')
   # Split the path in multiple vars for later use
   animePath=$(echo $animeFullPath | grep -Eo '/.*/')
   animeFile=$(basename "`echo $animeFullPath`")
@@ -56,7 +56,8 @@ for line in ${!animeList[*]}; do
       newFile=$(basename "`echo $newFullPath`")
       newSub="$(echo $newFile | rev | cut -d. -f 2- | rev).srt"
       newName=$(echo $newFullPath | grep -Po '[^/]*(?= - ep.*)')
-      finalFullPath=$(echo $newFullPath | sed "s/$animeDir/$newName/g")
+      newName_safe=$(echo "$newName" | sed -e 's/\\/\\\\/g' -e 's/[\/&]/\\&/g')
+      finalFullPath=$(echo $newFullPath | sed "s/$animeDir_safe/$newName_safe/g")
       finalFullPath_safe=$(echo $finalFullPath | sed -e 's/\\/\\\\/g' -e 's/\//\\\//g' -e 's/&/\\\&/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g')
 
       # Try to move sub file if exists
@@ -70,7 +71,7 @@ for line in ${!animeList[*]}; do
       sed -i "/$animeFullPath_safe/d" "$animeListFile"
       # Check if anime name has changed and if so move to the new directory
       if [[ "$newName" != "$animeDir" ]]; then
-	newPath=$(echo $animePath | sed "s/$animeDir_safe/$newName/g")
+	newPath=$(echo $animePath | sed "s/$animeDir_safe/$newName_safe/g")
 	shlog -s timestamp "Anime name does not match directory. Moving to $newPath"
 	mkdir -p "$newPath"
 	shlog -s timestamp "DEBUG: Moving $newFullPath to $newPath"

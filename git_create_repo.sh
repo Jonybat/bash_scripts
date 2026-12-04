@@ -17,9 +17,9 @@ fi
 
 repoName="$1.git"
 shlog -s datestamp "Creating repository \'$repoName\'"
-cd "$dataDir"
-mkdir "$repoName"
-cd "$repoName"
+cd "$dataDir" || exit 1
+mkdir "$repoName" || exit 1
+cd "$repoName" || exit 1
 git init --bare --shared
 cp hooks/post-update.sample hooks/post-update
 git update-server-info

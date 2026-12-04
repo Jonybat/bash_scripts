@@ -37,7 +37,9 @@ shlog -s datestamp "$msg"
 
 if [[ $notify -eq 1 ]]; then
   pushb "$msg"
-  /opt/ta3scripts/ts3_messenger.sh "$TS3_SERVER" "$TS3_INSTANCE" "$msg"
+  if [[ -x /opt/ts3scripts/ts3_messenger.sh ]]; then
+    /opt/ts3scripts/ts3_messenger.sh "$TS3_SERVER" "$TS3_INSTANCE" "$msg"
+  fi
 fi
 
 exit 0

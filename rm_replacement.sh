@@ -44,18 +44,19 @@ while getopts ":frRvh" args; do
 done
 
 shift $((OPTIND-1))
+mkdir -p "$trash"
 
 for file in "$@"; do
   if [[ $force -eq 1 ]]; then
     /bin/rm -f $rmFlags "$file"
   else
     if [[ -e "$file" ]]; then
-      if [[ -e "$trash$(basename $file)" ]]; then
+      if [[ -e "$trash$(basename "$file")" ]]; then
         version=2
-        while [[ -e "$trash$(basename $file)_$version" ]]; do
+        while [[ -e "$trash$(basename "$file")_$version" ]]; do
           let version=$version+1
         done
-        mv $mvFlags "$trash$(basename $file)" "$trash$(basename $file)_$version"
+        mv $mvFlags "$trash$(basename "$file")" "$trash$(basename $file)_$version"
       fi
         mv $mvFlags "$file" "$trash"
     fi

@@ -12,7 +12,7 @@ borgPass=${borgPass:=}
 borgCompression=${borgCompression:=auto,lz4}
 borgKeepDaily=${borgKeepDaily:=7}
 borgKeepWeekly=${borgKeepWeekly:=4}
-borgKeepMontly=${borgKeepMonthly:=6}
+borgKeepMonthly=${borgKeepMonthly:=6}
 borgKeepYearly=${borgKeepYearly:=5}
 
 warning=0
@@ -76,7 +76,7 @@ backup_source_config ()
 # Check if config file argument was specified and if it is readable, then source it
 if [[ -n "$1" ]]; then
   if [[ -r "$1" ]]; then
-    source "$1"
+    source "$1" || { shlog -s datestamp "Error while parsing config file '$1'! Exiting..."; exit 1; }
   else
     shlog -s datestamp "Config file is not valid or not readable! Exiting..."
     exit 1
@@ -173,7 +173,7 @@ for repo in ${repos[@]}; do
 
   # Prune old backups
   shlog -s timestamp "Pruning old backups from '$repo' repo"
-  result=$(BORG_PASSPHRASE="$borgPass" $borgBin prune --stats --save-space "$repoPath" --keep-daily=$borgKeepDaily --keep-weekly=$borgKeepWeekly --keep-monthly=$borgKeepMontly --keep-yearly=$borgKeepYearly 2>&1)
+  result=$(BORG_PASSPHRASE="$borgPass" $borgBin prune --stats --save-space "$repoPath" --keep-daily=$borgKeepDaily --keep-weekly=$borgKeepWeekly --keep-monthly=$borgKeepMonthly --keep-yearly=$borgKeepYearly 2>&1)
   borg_catch "$result"
 
   # Compact borg repo

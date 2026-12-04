@@ -91,7 +91,7 @@ else
     fi
   done
   # If the update failed all the attempts defined, set error var to exit script with code 2
-  if [[ $updateAttempts -eq 0 ]]; then
+  if [[ $updateSuccess != 'true' ]]; then
     shlog -s datestamp "Failed to update DNS record of $dns after all the attempts, giving up"
     pushb "Failed to update DNS record of $dns after all the attempts, giving up"
     error=2

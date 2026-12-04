@@ -12,7 +12,7 @@ relativeLockDir=$(dirname "$0")
 if [[ -w "/run" ]]; then
   LOCKDIR="/run"
 else
-  LOCKDIR=$(cd "$relativeLogDir" && pwd)
+  LOCKDIR=$(cd "$relativeLockDir" && pwd)
 fi
 
 # Get the script name, filter the path and replace extension with .pid, if it has one

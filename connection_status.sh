@@ -20,20 +20,21 @@ postScript="/opt/scripts/post_check_scripts.sh"
 run_scripts (){
 shlog -s timestamp "Running dynamic DNS updater" -p nolog
 bash "$dyndnsScript"
-if [ $? -eq 0 ]; then
+rc=$?
+if [ $rc -eq 0 ]; then
   shlog -s timestamp "Running post check scripts" -p nolog
   bash "$postScript"
 else
-  shlog -s datestamp "The DNS updater script exited with code $?. Not running post check scripts"
+  shlog -s datestamp "The DNS updater script exited with code $rc. Not running post check scripts"
 fi
 }
 
 check_dns (){
 # Check DNS IP
-dig +noall +short +time=1 +tries=1 +retry=1 $internetDNS 2>&1 >/dev/null
+dig +noall +short +time=1 +tries=1 +retry=1 $internetDNS >/dev/null 2>&1
 if [ $? -ne 0 ]; then
   # Check again, since it failed
-  dig +noall +short $internetDNS 2>&1 >/dev/null
+  dig +noall +short $internetDNS >/dev/null 2>&1
   if [ $? -ne 0 ]; then
     shlog -s datestamp "DNS check: $internetDNS - DOWN"
     dnsStatus="0"
@@ -49,10 +50,10 @@ fi
 
 check_internet (){
 # Check Google IP
-ping -c 1 $internetIP 2>&1 >/dev/null
+ping -c 1 $internetIP >/dev/null 2>&1
 if [ $? -ne 0 ]; then
   # Check again, since it failed
-  ping -c 10 $internetIP 2>&1 >/dev/null
+  ping -c 10 $internetIP >/dev/null 2>&1
   if [ $? -ne 0 ]; then
     shlog -s datestamp "IP check: $internetIP - DOWN"
     internetStatus="0"
@@ -68,7 +69,7 @@ fi
 
 ### Main
 # Check Gateway IP
-ping -c 1 $gatewayIP 2>&1 >/dev/null
+ping -c 1 $gatewayIP >/dev/null 2>&1
 if [ $? -ne 0 ]; then
   shlog -s datestamp "Gateway IP: $gatewayIP - DOWN"
   remove_lock

@@ -130,7 +130,7 @@ if [[ $backupSize -gt $2 ]]; then
   error=$(( $error + 1 ))
   shlog -s timestamp "\e[0;31mERROR!\e[0m - The total size of the backup is bigger than the destination directory ($1)"
 else
-  cd $1
+  cd $1 || return 1
   dirSpace=$(( $2 - $(du -s | awk '{print $1}') ))
   # Keep removing the oldest backup untill the backup fits
   while [[ $backupSize -gt $dirSpace ]]; do
@@ -149,7 +149,7 @@ backup_source_config ()
 # Check if config file argument was specified and if it is readable, then source it
 if [[ -n "$1" ]]; then
   if [[ -r "$1" ]]; then
-    source "$1"
+    source "$1" || { shlog -s datestamp "Error while parsing config file '$1'! Exiting..."; exit 1; }
   else
     shlog -s datestamp "Config file is not valid or not readable! Exiting..."
     exit 1
@@ -298,7 +298,7 @@ if [[ $archiveSettings -ne 0 ]]; then
   if [[ -n $(ls $dateStamp) ]]; then
     # Compress the backup files and move to the destination or just move the folder
     if [[ $tarBackup -eq 1 ]]; then
-      tar $tarArgs $dateStamp | 7za $compressorArgs $compressedFile 2>&1 >/dev/null
+      tar $tarArgs $dateStamp | 7za $compressorArgs $compressedFile >/dev/null 2>&1
       error_catch "Unable to create the 7z file in '$compressedPath'." "The 7z file was created successfully in '$compressedPath'."
       backup_dir_cleanup "$backupDir" $maxDirSize
       mv $compressedFile "$backupDir"
@@ -314,7 +314,7 @@ if [[ $archiveSettings -ne 0 ]]; then
     rm -rf $dateStamp*
   fi
 else
-  true || error_catch "Nothing was set to backup!"
+  false || error_catch "Nothing was set to backup!"
 fi
 
 ### Extra backup copy
@@ -322,17 +322,16 @@ if [[ -n $extraBackupDir ]]; then
   # Change dir to the extra backup dir to get all the available space
   cd "$extraBackupDir"
   extraBackupDirSize=$(df . | tail -n 1 | awk '{print $2}')
+  # Clean the destination dir before copying
+  backup_dir_cleanup "$extraBackupDir" $extraBackupDirSize
   # Change to the dir where the backup has been moved to
   cd "$backupDir"
-  if [[ "$tarBackup" -eq 1 ]];
-    # Clean the destination dir before copying
-    backup_dir_cleanup "$extraBackupDir" $extraBackupDirSize
-    then
-      cp $cpArgs $compressedFile "$extraBackupDir"
-      error_catch "Unable to copy the compressed file to '$extraBackupDir'." "The compressed file was copied successfully to '$extraBackupDir'."
-    else
-      cp $cpArgs "$backupPath" "$extraBackupDir"
-      error_catch "Unable to copy the backup folder to '$extraBackupDir'." "The backup folder was copied successfully to '$extraBackupDir'."
+  if [[ "$tarBackup" -eq 1 ]]; then
+    cp $cpArgs $compressedFile "$extraBackupDir"
+    error_catch "Unable to copy the compressed file to '$extraBackupDir'." "The compressed file was copied successfully to '$extraBackupDir'."
+  else
+    cp $cpArgs "$backupPath" "$extraBackupDir"
+    error_catch "Unable to copy the backup folder to '$extraBackupDir'." "The backup folder was copied successfully to '$extraBackupDir'."
   fi
 fi
 
