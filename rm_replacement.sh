@@ -56,7 +56,7 @@ for file in "$@"; do
         while [[ -e "$trash$(basename "$file")_$version" ]]; do
           let version=$version+1
         done
-        mv $mvFlags "$trash$(basename "$file")" "$trash$(basename $file)_$version"
+        mv $mvFlags "$trash$(basename "$file")" "$trash$(basename "$file")_$version"
       fi
         mv $mvFlags "$file" "$trash"
     fi

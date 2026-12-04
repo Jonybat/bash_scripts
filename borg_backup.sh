@@ -161,8 +161,13 @@ for repo in ${repos[@]}; do
   #result=$(printf '%s\n' "${hack[@]}" | BORG_PASSPHRASE="$borgPass" $borgBin create --stats --list --compression auto,lzma,5 --paths-from-stdin "${repoPath}::${backupName}" 2>&1)
   # Borg's --path-from-* does not recurse over provided dirs, so build the list first with find
   unset paths
-  for path in $(printf '%s\n' "${repoPaths[@]}"); do
-    paths="${paths}"$'\n'"$(find $path)"
+  for path in "${repoPaths[@]}"; do
+    if [[ ! -e "$path" ]]; then
+      warning=$(( $warning + 1 ))
+      shlog -s timestamp "\e[0;33mWARNING!\e[0m  - Path '$path' does not exist, skipping"
+      continue
+    fi
+    paths="${paths}"$'\n'"$(find "$path")"
   done
   # Remove empty lines
   paths=$(echo "$paths" | sed '/^$/d')

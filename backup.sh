@@ -322,15 +322,15 @@ if [[ -n $extraBackupDir ]]; then
   # Change dir to the extra backup dir to get all the available space
   cd "$extraBackupDir"
   extraBackupDirSize=$(df . | tail -n 1 | awk '{print $2}')
-  # Clean the destination dir before copying
-  backup_dir_cleanup "$extraBackupDir" $extraBackupDirSize
   # Change to the dir where the backup has been moved to
   cd "$backupDir"
+  # Clean the destination dir before copying
+  backup_dir_cleanup "$extraBackupDir" $extraBackupDirSize
   if [[ "$tarBackup" -eq 1 ]]; then
     cp $cpArgs $compressedFile "$extraBackupDir"
     error_catch "Unable to copy the compressed file to '$extraBackupDir'." "The compressed file was copied successfully to '$extraBackupDir'."
   else
-    cp $cpArgs "$backupPath" "$extraBackupDir"
+    cp $cpArgs "$dateStamp" "$extraBackupDir"
     error_catch "Unable to copy the backup folder to '$extraBackupDir'." "The backup folder was copied successfully to '$extraBackupDir'."
   fi
 fi

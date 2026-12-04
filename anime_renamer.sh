@@ -36,7 +36,7 @@ for line in ${!animeList[*]}; do
   animeFile=$(basename "`echo $animeFullPath`")
   animeSub="$(echo $animeFile | rev | cut -d. -f 2- | rev).srt"
   animeDir=$(echo $animePath | rev | cut -d\/ -f 2 | rev)
-  animeDir_safe=$(echo $animeDir | sed -e 's/\\/\\\\/g' -e 's/\//\\\//g' -e 's/&/\\\&/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g')
+  animeDir_safe=$(echo $animeDir | sed -e 's/\\/\\\\/g' -e 's/\//\\\//g' -e 's/&/\\\&/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g' -e 's/[.*^$]/\\&/g')
   animeName=$(echo $animeFullPath | grep -Po '[^/]*(?= - ep.*)')
 
   # Check if file exists or not, to avoid errors from the program and get more accurate condition checks later on
