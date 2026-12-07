@@ -314,7 +314,7 @@ if [[ $archiveSettings -ne 0 ]]; then
     rm -rf $dateStamp*
   fi
 else
-  false || error_catch "Nothing was set to backup!"
+  shlog -s timestamp "INFO!     - Nothing was set to backup!"
 fi
 
 ### Extra backup copy
